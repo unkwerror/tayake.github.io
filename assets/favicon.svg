@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="18" fill="#0b0d12"/>
+  <rect x="8" y="8" width="48" height="48" rx="14" fill="#b7f34a" fill-opacity=".12" stroke="#b7f34a"/>
+  <text x="32" y="39" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="800" fill="#b7f34a">IG</text>
+</svg>
