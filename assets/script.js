@@ -180,6 +180,98 @@
     revealItems.forEach((item) => item.classList.add('visible'));
   }
 
+  const previewVideos = [...document.querySelectorAll('[data-preview-video]')];
+  const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const networkLimitsMotion = () => Boolean(
+    connection?.saveData || ['slow-2g', '2g'].includes(connection?.effectiveType)
+  );
+
+  const updateVideoUI = (video) => {
+    const frame = video.closest('[data-video-preview]');
+    const button = frame?.querySelector('[data-video-toggle]');
+    const playing = !video.paused && !video.ended;
+    frame?.classList.toggle('is-playing', playing);
+    if (button) {
+      const name = button.dataset.videoName || 'проекта';
+      button.setAttribute('aria-label', `${playing ? 'Приостановить' : 'Воспроизвести'} превью ${name}`);
+    }
+  };
+
+  const playPreview = async (video) => {
+    try {
+      await video.play();
+      if (document.hidden || video.dataset.inView !== 'true') video.pause();
+    } catch (_) {
+      video.pause();
+    }
+    updateVideoUI(video);
+  };
+
+  const syncPreview = (video) => {
+    const mayAutoPlay = !reduceMotion.matches && !networkLimitsMotion();
+    const userAllowsPlay = video.dataset.manualPlay === 'true';
+    const userPaused = video.dataset.userPaused === 'true';
+    const shouldPlay = !document.hidden
+      && video.dataset.inView === 'true'
+      && !userPaused
+      && (mayAutoPlay || userAllowsPlay);
+    if (shouldPlay) playPreview(video);
+    else {
+      video.pause();
+      updateVideoUI(video);
+    }
+  };
+
+  previewVideos.forEach((video) => {
+    video.muted = true;
+    video.dataset.inView = 'false';
+    video.addEventListener('play', () => updateVideoUI(video));
+    video.addEventListener('pause', () => updateVideoUI(video));
+    video.addEventListener('ended', () => updateVideoUI(video));
+
+    const frame = video.closest('[data-video-preview]');
+    const button = frame?.querySelector('[data-video-toggle]');
+    button?.addEventListener('click', () => {
+      if (video.paused) {
+        video.dataset.manualPlay = 'true';
+        video.dataset.userPaused = 'false';
+        playPreview(video);
+      } else {
+        video.dataset.manualPlay = 'false';
+        video.dataset.userPaused = 'true';
+        video.pause();
+      }
+    });
+  });
+
+  if ('IntersectionObserver' in window) {
+    const videoObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const video = entry.target;
+        video.dataset.inView = String(entry.isIntersecting && entry.intersectionRatio >= 0.35);
+        syncPreview(video);
+      });
+    }, { threshold: [0, 0.35, 0.7] });
+    previewVideos.forEach((video) => videoObserver.observe(video));
+  } else {
+    previewVideos.forEach((video) => {
+      video.dataset.inView = 'true';
+      syncPreview(video);
+    });
+  }
+
+  const syncAllPreviews = () => previewVideos.forEach(syncPreview);
+  document.addEventListener('visibilitychange', syncAllPreviews);
+  reduceMotion.addEventListener('change', () => {
+    if (reduceMotion.matches) {
+      previewVideos.forEach((video) => {
+        video.dataset.manualPlay = 'false';
+      });
+    }
+    syncAllPreviews();
+  });
+  connection?.addEventListener?.('change', syncAllPreviews);
+
   const typed = document.querySelector('[data-typed]');
   const typedWords = ['веб-сервис', 'интерактивную карту', 'бота для Telegram и MAX', 'сайт под ключ'];
   if (typed && !reduceMotion.matches) {

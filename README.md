@@ -6,8 +6,9 @@
 
 - `index.html` — разметка и контент;
 - `assets/styles.css` — адаптивный интерфейс и анимации;
-- `assets/script.js` — меню, вкладки стека, FAQ, форма и микроинтерактивность;
+- `assets/script.js` — меню, вкладки стека, FAQ, форма, живые превью и микроинтерактивность;
 - `assets/*.webp` — локальные превью проектов;
+- `assets/*-preview.webm` и `assets/*-preview.mp4` — короткие видео проектов с WebM/MP4 fallback;
 - `assets/og-cover.png` и `assets/favicon.svg` — социальная обложка и иконка;
 - `.nojekyll` — публикация файлов GitHub Pages без обработки Jekyll.
 
